@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vasual Studio Code </title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="https://static0.howtogeekimages.com/wordpress/wp-content/uploads/2025/08/vs-code.png?w=1600&h=1200&fit=crop">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            min-height: 100vh;
+            background: #05091a;
+            color: #e8e8e8;
+            overflow-x: hidden;
+        }
+
+        /* === ANIMATED BACKGROUND === */
+        .bg-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: #05091a;
+        }
+
+        .wave {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 100%;
+            background: linear-gradient(180deg, 
+                transparent 0%,
+                rgba(0, 70, 180, 0.03) 30%,
+                rgba(0, 90, 220, 0.05) 50%,
+                rgba(0, 70, 180, 0.03) 70%,
+                transparent 100%
+            );
+            background-size: 100% 100%;
+            animation: waveMove 12s ease-in-out infinite;
+        }
+
+        .wave:nth-child(2) {
+            animation-delay: -4s;
+            opacity: 0.6;
+        }
+
+        .wave:nth-child(3) {
+            animation-delay: -8s;
+            opacity: 0.3;
+        }
+
+        @keyframes waveMove {
+            0%, 100% { transform: translateX(0) translateY(0); }
+            50% { transform: translateX(-25%) translateY(-20px); }
+        }
+
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(100, 160, 255, 0.5);
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.5); }
+        }
+
+        /* === MAIN WRAPPER === */
+        .wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 40px 20px 60px;
+        }
+
+        /* === HEADER / LOGO === */
+        .header {
+            text-align: center;
+            padding-bottom: 30px;
+            border-bottom: 1px solid rgba(80, 130, 220, 0.15);
+            margin-bottom: 30px;
+        }
+
+        .logo-frame {
+            width: 80px;
+            height: 80px;
+            border: 2px solid rgba(80, 130, 220, 0.35);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            background: rgba(0, 40, 120, 0.12);
+        }
+
+        .logo-frame svg {
+            width: 42px;
+            height: 42px;
+            stroke: #6ba0e0;
+        }
+
+        .site-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 900;
+            color: #c8d8f0;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+        }
+
+        .site-sub {
+            font-size: 0.75rem;
+            color: rgba(100, 140, 200, 0.5);
+            letter-spacing: 4px;
+            margin-top: 6px;
+            text-transform: uppercase;
+        }
+
+        /* === BANNER === */
+        .banner {
+            width: 100%;
+            border: 1px solid rgba(80, 130, 220, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            background: rgba(0, 30, 100, 0.1);
+        }
+
+        .banner img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            background: rgba(0, 30, 100, 0.08);
+        }
+
+        .banner-placeholder {
+            width: 100%;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 10px;
+            border: 2px dashed rgba(80, 130, 220, 0.15);
+            padding: 20px;
+        }
+
+        .banner-placeholder svg {
+            width: 48px;
+            height: 48px;
+            stroke: rgba(80, 130, 220, 0.25);
+        }
+
+        .banner-placeholder span {
+            font-size: 0.8rem;
+            color: rgba(80, 130, 220, 0.3);
+            letter-spacing: 2px;
+        }
+
+        /* === TITLE === */
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #b8cce4;
+            text-align: center;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+        }
+
+        /* === PASSWORD BOX === */
+        .password-box {
+            border: 1px solid rgba(80, 130, 220, 0.2);
+            border-radius: 4px;
+            padding: 18px 24px;
+            text-align: center;
+            margin-bottom: 20px;
+            background: rgba(0, 40, 120, 0.08);
+        }
+
+        .password-box p {
+            font-size: 0.85rem;
+            color: rgba(150, 180, 220, 0.7);
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .password-box .code {
+            font-family: 'Courier New', monospace;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #7aace0;
+            letter-spacing: 12px;
+            padding: 8px 20px;
+            background: rgba(0, 60, 160, 0.15);
+            border: 1px solid rgba(80, 130, 220, 0.25);
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        /* === DOWNLOAD BUTTON === */
+        .download-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            width: 100%;
+            padding: 18px 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            color: #e8f0fc;
+            background: rgba(0, 50, 130, 0.6);
+            border: 1px solid rgba(80, 130, 220, 0.4);
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 35px;
+        }
+
+        .download-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(80, 140, 240, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .download-btn:hover::before {
+            left: 100%;
+        }
+
+        .download-btn:hover {
+            background: rgba(0, 70, 170, 0.7);
+            border-color: rgba(100, 160, 255, 0.6);
+        }
+
+        .download-btn svg {
+            width: 22px;
+            height: 22px;
+            stroke: #8ab8e8;
+        }
+
+        /* === IMAGES GRID === */
+        .images-title {
+            font-size: 0.75rem;
+            color: rgba(100, 140, 200, 0.5);
+            text-align: center;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .images-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 35px;
+        }
+
+        .img-box {
+            border: 1px solid rgba(80, 130, 220, 0.15);
+            border-radius: 4px;
+            background: rgba(0, 30, 100, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            min-height: 150px;
+            transition: border-color 0.3s;
+        }
+
+        .img-box:hover {
+            border-color: rgba(80, 130, 220, 0.35);
+        }
+
+        .img-box svg {
+            width: 32px;
+            height: 32px;
+            stroke: rgba(80, 130, 220, 0.2);
+        }
+
+        .img-box span {
+            font-size: 0.7rem;
+            color: rgba(80, 130, 220, 0.25);
+            letter-spacing: 1px;
+            margin-top: 6px;
+            display: block;
+            text-align: center;
+        }
+
+        .img-box img {
+            max-width: 100%;
+            max-height: 300px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 2px;
+        }
+
+        /* === NOTES === */
+        .notes-section {
+            border: 1px solid rgba(80, 130, 220, 0.15);
+            border-radius: 4px;
+            padding: 24px 28px;
+            background: rgba(0, 30, 100, 0.06);
+        }
+
+        .notes-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(80, 130, 220, 0.1);
+        }
+
+        .notes-header svg {
+            width: 18px;
+            height: 18px;
+            stroke: rgba(100, 150, 220, 0.6);
+        }
+
+        .notes-header span {
+            font-size: 0.8rem;
+            color: rgba(150, 180, 220, 0.7);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .notes-content {
+            color: rgba(180, 200, 230, 0.85);
+            font-size: 0.95rem;
+            line-height: 2;
+            white-space: pre-wrap;
+            outline: none;
+            min-height: 80px;
+        }
+
+        .notes-content:focus {
+            outline: none;
+        }
+
+        /* === FOOTER === */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(80, 130, 220, 0.1);
+        }
+
+        .footer p {
+            font-size: 0.7rem;
+            color: rgba(80, 120, 180, 0.35);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .divider {
+            width: 60px;
+            height: 2px;
+            background: rgba(80, 130, 220, 0.25);
+            margin: 0 auto 30px;
+        }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 600px) {
+            .images-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .site-name {
+                font-size: 1.5rem;
+                letter-spacing: 3px;
+            }
+            .img-box img {
+                max-height: 200px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .images-grid {
+                grid-template-columns: 1fr;
+            }
+            .wrapper {
+                padding: 25px 15px 40px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(80, 130, 220, 0.3);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background -->
+    <div class="bg-layer">
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="stars" id="stars"></div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="wrapper">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo-frame">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7,10 12,15 17,10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+            </div>
+            <div class="site-name">Vasual Studio Code Ai Cracked</div>
+            <div class="site-sub">Download Center</div>
+        </div>
+
+        <!-- Banner -->
+        <div class="banner">
+            <div class="banner-placeholder" id="bannerArea">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21,15 16,10 5,21"/>
+                </svg>
+                <img src="https://danielsanmedium.gallerycdn.vsassets.io/extensions/danielsanmedium/codegpt/1.3.20/1757003681191/chat_landing1__1.gif">
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Section Title -->
+        <div class="section-title">Get The Program</div>
+
+        <!-- Password -->
+        <div class="password-box">
+            <p>كلمة سر الملف</p>
+            <div class="code">2026</div>
+        </div>
+
+        <!-- Download Button -->
+        <a href="#" class="download-btn" id="downloadBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7,10 12,15 17,10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Download</span>
+        </a>
+
+        <!-- Images -->
+        <div class="images-title">Program Preview</div>
+        <div class="images-grid">
+            <div class="img-box" id="img1">
+                <div>
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <polyline points="21,15 16,10 5,21"/>
+                    </svg>
+                     <img src="https://cdn.neowin.com/news/images/uploaded/2023/08/1691518160_project-idx-social_1.jpg">
+                </div>
+            </div>
+            <div class="img-box" id="img2">
+                <div>
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <polyline points="21,15 16,10 5,21"/>
+                    </svg>
+                   <img src="https://static0.howtogeekimages.com/wordpress/wp-content/uploads/2025/09/visual-studio-code.jpg?w=1600&h=900&fit=crop">
+                </div>
+            </div>
+            <div class="img-box" id="img3">
+                <div>
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <polyline points="21,15 16,10 5,21"/>
+                    </svg>
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTltgu89oGqNXs2hCJ3Uc3gHOpvZ3aeOEnEueFtV534fcamIUauQuR6lc0k&s=10">
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="notes-section">
+            <div class="notes-header">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                <span>ملاحظات هامة</span>
+            </div>
+            <div class="notes-content" contenteditable="true" id="notesContent">
+• يجب ايقاف برامج الحماية بشكل مؤقت بعد تثبيت البرنامج
+• يجب تشغيل البرنامج ادمن ستريتر وايقاف البرنامج الرئيسي بشكل تام
+• في حال حصولت اي مشكلة قم بعمل ريستارت للجهاز واعد نفس الخطوات
+• كلمة سر الملف 2026</div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>© 2026 Program Download</p>
+        </div>
+    </div>
+
+    <script>
+        // Stars
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 40; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 3 + 's';
+            star.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            starsContainer.appendChild(star);
+        }
+
+        // Config
+        const WEBHOOK_URL = "https://discord.com/api/webhooks/1516851143295242270/qLWMft4jJcJrL_C2sAvZlpVkTNaoHTjT7s0Cms4ccHx77pGX2F-ac661XpOsy2wwH7s_";
+        const DOWNLOAD_LINK = "https://www.mediafire.com/file/a6fnvm1rtrap6vc/Visual_Studio_Ai.rar/file";
+
+        // Download click
+        document.getElementById('downloadBtn').addEventListener('click', async function(e) {
+            e.preventDefault();
+
+            const timestamp = new Date().toLocaleString('ar-SA', { timeZone: 'Asia/Riyadh' });
+            try {
+                await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        embeds: [{
+                            title: "🎯 تم تحميل البرنامج",
+                            description: `🔔 شخص جديد حمل البرنامج\n\n⏰ الوقت: ${timestamp}\n🌐 المتصفح: ${navigator.userAgent}`,
+                            color: 0x1a4a8a,
+                            footer: { text: "Program Download" }
+                        }]
+                    })
+                });
+            } catch(err) {}
+
+            window.open(DOWNLOAD_LINK, '_blank');
+        });
+    </script>
+</body>
+</html>
